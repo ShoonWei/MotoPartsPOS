@@ -279,7 +279,7 @@
         private ReaLTaiizor.Controls.HopeButton btnSave;
         private ReaLTaiizor.Controls.HopeButton btnClear;
         private DataGridView dgvInventory;
-        private ReaLTaiizor.Controls.HopeButton hopeButton1;
+        private ReaLTaiizor.Controls.HopeButton btnUpdate;
         private ReaLTaiizor.Controls.HopeButton btnDelete;
     }
 }

@@ -127,7 +127,7 @@ namespace MotoPartsPOS
             
             SqlParameter[] parameters = {
             new SqlParameter("@name", txtPartName.Text.Trim()),
-            new SqlParameter("@cat", category),
+            new SqlParameter("@catego", category),
             new SqlParameter("@cost", cost),
             new SqlParameter("@sell", sell),
             new SqlParameter("@qty", qty),
