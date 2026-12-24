@@ -31,6 +31,8 @@
             btnSave = new ReaLTaiizor.Controls.HopeButton();
             btnClear = new ReaLTaiizor.Controls.HopeButton();
             dgvInventory = new DataGridView();
+            this.btnUpdate = new ReaLTaiizor.Controls.HopeButton();
+            btnDelete = new ReaLTaiizor.Controls.HopeButton();
             ((System.ComponentModel.ISupportInitialize)dgvInventory).BeginInit();
             SuspendLayout();
             // 
@@ -124,6 +126,7 @@
             txtSearch.PlaceholderText = "Search part name...";
             txtSearch.Size = new Size(660, 27);
             txtSearch.TabIndex = 9;
+            txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // cmbCategory
             // 
@@ -154,6 +157,7 @@
             btnSave.Text = "Save Part";
             btnSave.TextColor = Color.White;
             btnSave.WarningColor = Color.FromArgb(230, 162, 60);
+            btnSave.Click += btnSave_Click;
             // 
             // btnClear
             // 
@@ -173,6 +177,7 @@
             btnClear.Text = "Clear";
             btnClear.TextColor = Color.FromArgb(30, 41, 59);
             btnClear.WarningColor = Color.FromArgb(230, 162, 60);
+            btnClear.Click += btnClear_Click;
             // 
             // dgvInventory
             // 
@@ -186,13 +191,56 @@
             dgvInventory.RowHeadersVisible = false;
             dgvInventory.Size = new Size(660, 352);
             dgvInventory.TabIndex = 13;
+            dgvInventory.CellClick += dgvInventory_CellClick;
+            // 
+            // btnUpdate
+            // 
+            this.btnUpdate.BorderColor = Color.FromArgb(220, 223, 230);
+            this.btnUpdate.ButtonType = ReaLTaiizor.Util.HopeButtonType.Primary;
+            this.btnUpdate.DangerColor = Color.FromArgb(245, 108, 108);
+            this.btnUpdate.DefaultColor = Color.FromArgb(255, 255, 255);
+            this.btnUpdate.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            this.btnUpdate.HoverTextColor = Color.FromArgb(48, 49, 51);
+            this.btnUpdate.InfoColor = Color.FromArgb(144, 147, 153);
+            this.btnUpdate.Location = new Point(35, 530);
+            this.btnUpdate.Name = "btnUpdate";
+            this.btnUpdate.PrimaryColor = Color.FromArgb(13, 148, 136);
+            this.btnUpdate.Size = new Size(155, 42);
+            this.btnUpdate.SuccessColor = Color.FromArgb(103, 194, 58);
+            this.btnUpdate.TabIndex = 14;
+            this.btnUpdate.Text = "Update";
+            this.btnUpdate.TextColor = Color.White;
+            this.btnUpdate.WarningColor = Color.FromArgb(230, 162, 60);
+            this.btnUpdate.Click += this.btnUpdate_Click;
+            // 
+            // btnDelete
+            // 
+            btnDelete.BorderColor = Color.FromArgb(220, 223, 230);
+            btnDelete.ButtonType = ReaLTaiizor.Util.HopeButtonType.Primary;
+            btnDelete.DangerColor = Color.FromArgb(245, 108, 108);
+            btnDelete.DefaultColor = Color.FromArgb(255, 255, 255);
+            btnDelete.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnDelete.HoverTextColor = Color.FromArgb(48, 49, 51);
+            btnDelete.InfoColor = Color.FromArgb(144, 147, 153);
+            btnDelete.Location = new Point(200, 530);
+            btnDelete.Name = "btnDelete";
+            btnDelete.PrimaryColor = Color.FromArgb(220, 38, 38);
+            btnDelete.Size = new Size(155, 42);
+            btnDelete.SuccessColor = Color.FromArgb(103, 194, 58);
+            btnDelete.TabIndex = 15;
+            btnDelete.Text = "Delete";
+            btnDelete.TextColor = Color.White;
+            btnDelete.WarningColor = Color.FromArgb(230, 162, 60);
+            btnDelete.Click += btnDelete_Click;
             // 
             // InventoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(1100, 620);
+            ClientSize = new Size(1100, 650);
+            Controls.Add(btnDelete);
+            Controls.Add(this.btnUpdate);
             Controls.Add(dgvInventory);
             Controls.Add(btnClear);
             Controls.Add(btnSave);
@@ -231,5 +279,7 @@
         private ReaLTaiizor.Controls.HopeButton btnSave;
         private ReaLTaiizor.Controls.HopeButton btnClear;
         private DataGridView dgvInventory;
+        private ReaLTaiizor.Controls.HopeButton hopeButton1;
+        private ReaLTaiizor.Controls.HopeButton btnDelete;
     }
 }
