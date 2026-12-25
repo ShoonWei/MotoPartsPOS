@@ -51,6 +51,32 @@ namespace MotoPartsPOS
             //data table ကို form ဆီကိုပို့မယ် 
         }
 
+        //စုစုပေါင်း ရောင်းရငွေပမာဏကို ထုတ်ကြည့်ရန် 
+
+        public decimal GetTotalAmount(string query, SqlParameter[] parameters = null)
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, conn)) 
+                {
+                    if (parameters != null)
+                    {
+                        cmd.Parameters.AddRange(parameters); //parametersထဲကို ထည့်လိုက်တဲ့ value တွေအားလုံးကို addRange() methodကနေတစ်ဆင့် SqlCommand ဆီကိုပို့ပေး 
+                    }
+
+                    conn.Open();
+
+                    //Database ကနေ ထုတ်လာပေးမဲ့ အဖြေကို object data type နဲ့ဖမ်း။
+                    //ငွေကြေးက decimal data type ဖြစ်၍ decimal နဲ့ဖမ်းလို့ရသော်လည်း table ထဲတွင် ထုတ်ပြရန် data မရှိခဲ့လျှင် database သည် 0 ထုတ်မပေးဘဲ DBNull ကိုသာ ထုတ်ပေးတတ်၍ ဖြစ်သည်။
+                    object result = cmd.ExecuteScalar();
+
+                    //ExecuteScalar() Function is Sql Special method. table တစ်ခုလုံးကိုဆွဲထုတ်တာ မဟုတ်ဘဲ ပထမဆုံးသော row ၏ ပထမဆုံး cell ကို ဆွဲထုတ်ပေး 
+
+                    return (result != null && result != DBNull.Value) ? Convert.ToDecimal(result) : 0;
+                }
+            }
+        }
+
     }
 
 

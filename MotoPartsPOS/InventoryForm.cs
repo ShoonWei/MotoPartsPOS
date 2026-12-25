@@ -1,5 +1,6 @@
 using ReaLTaiizor.Forms;
 using Microsoft.Data.SqlClient;
+using ReaLTaiizor.Controls;
 
 namespace MotoPartsPOS
 {
@@ -30,14 +31,14 @@ namespace MotoPartsPOS
             //textbox တွေ အလွတ်ဖြစ်နေလားစစ်မယ် 
             if (txtPartName.Text == "" || txtCostPrice.Text == "" || txtSellPrice.Text == "" || txtQty.Text == "")
             {
-                MessageBox.Show("Please fill in all fields!", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MaterialMessageBox.Show("Please fill in all fields!", "Warning", MessageBoxButtons.OK, false);
                 return;
             }
 
             //Price and Qty နေရာတွေမှာ ကိန်းဂဏန်းအစစ် ဟုတ်လား  မဟုတ်ဘူးလားစစ်
             if (!decimal.TryParse(txtCostPrice.Text, out decimal cost) || !decimal.TryParse(txtSellPrice.Text, out decimal sell) || !int.TryParse(txtQty.Text, out int qty))
             {
-                MessageBox.Show("Cost Price, Selling Price, and Stock must be Numbers!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MaterialMessageBox.Show("Cost Price, Selling Price, and Stock must be Numbers!", "Error", MessageBoxButtons.OK, false);
                 return;
             }
 
@@ -59,7 +60,7 @@ namespace MotoPartsPOS
             //DbHandeler ကိုသုံးပြီး Database ထဲ သိမ်းမယ် 
             if (db.ExecuteQuery(query, parameters))
             {
-                MessageBox.Show("Part saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MaterialMessageBox.Show("Part saved successfully!", "Success", MessageBoxButtons.OK, false);
                 LoadInventoryData(); //ညာဘက်က data grid view (data table) ထဲမှာ အသစ်ထည့်လိုက်တဲံ ပစ္စည်း အသစ်ကို  ပြန်ဆွဲထုတ်ပြတာ
 
                 //save နှိပ် ပြီးတာနဲ့ Text boxတွေ ထဲက စာတွေကို တန်းဖျောက်လိုက်မယ် (Clear လုပ်လိုက်မယ်)
@@ -111,20 +112,20 @@ namespace MotoPartsPOS
             //If we didn't click the table, then selectedProductID will be zero
             if (selectedProductID == 0)
             {
-                MessageBox.Show("Please Choose Item that you want to update!", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MaterialMessageBox.Show("Please Choose Item that you want to update!", "Warning", MessageBoxButtons.OK, false);
                 return;
             }
 
             if (!decimal.TryParse(txtCostPrice.Text, out decimal cost) || !decimal.TryParse(txtSellPrice.Text, out decimal sell) || !int.TryParse(txtQty.Text, out int qty))
             {
-                MessageBox.Show("Please Only enter numeric value for Price textboxes and Quantity textbox!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MaterialMessageBox.Show("Please Only enter numeric value for Price textboxes and Quantity textbox!", "Error", MessageBoxButtons.OK, false);
                 return;
             }
 
             string category = cmbCategory.SelectedItem != null ? cmbCategory.SelectedItem.ToString() : "General";
-           
+
             string query = "UPDATE Products SET PartName=@name,Category=@catego, CostPrice=@cost, SellingPrice=@sell, StockQty=@qty WHERE ProductID=@id";
-            
+
             SqlParameter[] parameters = {
             new SqlParameter("@name", txtPartName.Text.Trim()),
             new SqlParameter("@catego", category),
@@ -136,7 +137,7 @@ namespace MotoPartsPOS
 
             if (db.ExecuteQuery(query, parameters))
             {
-                MessageBox.Show("Updated Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MaterialMessageBox.Show("Updated Successfully!", "Success", MessageBoxButtons.OK, false);
                 LoadInventoryData();
 
                 //after update the selectedProductID will be zero again to avoid repeated updating.
@@ -150,16 +151,16 @@ namespace MotoPartsPOS
         {
             if (selectedProductID == 0)
             {
-                MessageBox.Show("Please Choose Item that you want to delete!", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MaterialMessageBox.Show("Please Choose Item that you want to delete!", "Warning", MessageBoxButtons.OK, false);
                 return;
             }
 
             //ဒီဒေတာကို တကယ်ဖျက်မှာ သေချာလားဆိုတဲ့ dialog box နဲ့ပြပြီး တကယ်ဖျက် မဖျက် confirm ခိုင်းမယ် 
-            DialogResult confirm = MessageBox.Show("Are you sure to delete this data?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            
+            DialogResult confirm = MaterialMessageBox.Show("Are you sure to delete this data?", "Confirm Delete", MessageBoxButtons.YesNo, false);
+
             // confirm variable ထဲကို ရောက်မဲ့ value က DialogResult ဆိုတဲ့ MessageBox click ကရလာမဲ့ Yes/No 
-            
-            if(confirm == DialogResult.Yes)
+
+            if (confirm == DialogResult.Yes)
             {
                 string query = "DELETE FROM Products WHERE ProductID=@id";
 
@@ -167,7 +168,7 @@ namespace MotoPartsPOS
 
                 if (db.ExecuteQuery(query, parameters))
                 {
-                    MessageBox.Show("Deleted Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MaterialMessageBox.Show("Deleted Successfully!", "Success", MessageBoxButtons.OK, false);
                     LoadInventoryData();
 
                     //after delete the selectedProductID will be zero again to avoid repeated deleting.
@@ -197,6 +198,11 @@ namespace MotoPartsPOS
                 txtQty.Text = row.Cells["Stock"].Value.ToString();
 
             }
+
+        }
+
+        private void InventoryForm_Load(object sender, EventArgs e)
+        {
 
         }
     }

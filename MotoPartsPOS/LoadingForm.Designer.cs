@@ -84,6 +84,7 @@
             Name = "LoadingForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Loading Form";
+            Load += LoadingForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }

@@ -31,7 +31,7 @@
             btnSave = new ReaLTaiizor.Controls.HopeButton();
             btnClear = new ReaLTaiizor.Controls.HopeButton();
             dgvInventory = new DataGridView();
-            this.btnUpdate = new ReaLTaiizor.Controls.HopeButton();
+            btnUpdate = new ReaLTaiizor.Controls.HopeButton();
             btnDelete = new ReaLTaiizor.Controls.HopeButton();
             ((System.ComponentModel.ISupportInitialize)dgvInventory).BeginInit();
             SuspendLayout();
@@ -195,23 +195,23 @@
             // 
             // btnUpdate
             // 
-            this.btnUpdate.BorderColor = Color.FromArgb(220, 223, 230);
-            this.btnUpdate.ButtonType = ReaLTaiizor.Util.HopeButtonType.Primary;
-            this.btnUpdate.DangerColor = Color.FromArgb(245, 108, 108);
-            this.btnUpdate.DefaultColor = Color.FromArgb(255, 255, 255);
-            this.btnUpdate.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            this.btnUpdate.HoverTextColor = Color.FromArgb(48, 49, 51);
-            this.btnUpdate.InfoColor = Color.FromArgb(144, 147, 153);
-            this.btnUpdate.Location = new Point(35, 530);
-            this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.PrimaryColor = Color.FromArgb(13, 148, 136);
-            this.btnUpdate.Size = new Size(155, 42);
-            this.btnUpdate.SuccessColor = Color.FromArgb(103, 194, 58);
-            this.btnUpdate.TabIndex = 14;
-            this.btnUpdate.Text = "Update";
-            this.btnUpdate.TextColor = Color.White;
-            this.btnUpdate.WarningColor = Color.FromArgb(230, 162, 60);
-            this.btnUpdate.Click += this.btnUpdate_Click;
+            btnUpdate.BorderColor = Color.FromArgb(220, 223, 230);
+            btnUpdate.ButtonType = ReaLTaiizor.Util.HopeButtonType.Primary;
+            btnUpdate.DangerColor = Color.FromArgb(245, 108, 108);
+            btnUpdate.DefaultColor = Color.FromArgb(255, 255, 255);
+            btnUpdate.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnUpdate.HoverTextColor = Color.FromArgb(48, 49, 51);
+            btnUpdate.InfoColor = Color.FromArgb(144, 147, 153);
+            btnUpdate.Location = new Point(35, 530);
+            btnUpdate.Name = "btnUpdate";
+            btnUpdate.PrimaryColor = Color.FromArgb(13, 148, 136);
+            btnUpdate.Size = new Size(155, 42);
+            btnUpdate.SuccessColor = Color.FromArgb(103, 194, 58);
+            btnUpdate.TabIndex = 14;
+            btnUpdate.Text = "Update";
+            btnUpdate.TextColor = Color.White;
+            btnUpdate.WarningColor = Color.FromArgb(230, 162, 60);
+            btnUpdate.Click += btnUpdate_Click;
             // 
             // btnDelete
             // 
@@ -240,7 +240,7 @@
             BackColor = Color.FromArgb(248, 250, 252);
             ClientSize = new Size(1100, 650);
             Controls.Add(btnDelete);
-            Controls.Add(this.btnUpdate);
+            Controls.Add(btnUpdate);
             Controls.Add(dgvInventory);
             Controls.Add(btnClear);
             Controls.Add(btnSave);
@@ -258,6 +258,7 @@
             Font = new Font("Segoe UI", 10F);
             Name = "InventoryForm";
             Text = "Moto Parts Inventory";
+            Load += InventoryForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvInventory).EndInit();
             ResumeLayout(false);
             PerformLayout();
