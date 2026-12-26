@@ -17,8 +17,22 @@ namespace MotoPartsPOS
         public LoginForm()
         {
             InitializeComponent();
+            
+            //Owner name and partner nameတွေကို combobox ထဲထည့်ဖို့ form ပေါ်ကို အရင်တင်ပေးဖို့လိုတယ် 
+            LoadUserNames();
         }
 
+        //Users Table ထဲမှာရှိတဲ့ Owner name နဲ့ Partner Name တွေကို Combo Box ထဲမှာ သွားထည့်ပေးမဲ့ functon
+        private void LoadUserNames()
+        {
+            //We only want Owner and Partner's names, not Staff 
+            string query = "SELECT UserID, FullName FROM Users WHERE Role = 'Owner' OR Role = 'Partner'";
+            DataTable dt = db.GetData(query);
+
+            cmbUserName.DataSource = dt;
+            cmbUserName.DisplayMember = "FullName"; //Form UI မှာ မြင်ရမဲ့ နာမည် 
+            cmbUserName.ValueMember = "UserID"; //တကယ်ကုတ်အလုပ်လုပ်ဖို့ မှတ်ထားမှာက ID 
+        }
         private void LoginForm_Load(object sender, EventArgs e)
         {
 
@@ -27,47 +41,70 @@ namespace MotoPartsPOS
         //staff don't need password, they can directly enter to system (only to those allow them) 
         private void btnStaffLogin_Click(object sender, EventArgs e)
         {
-            InventoryForm inv = new InventoryForm();
-            inv.Show();
+            MainPosForm pos = new MainPosForm("Staff");
+            pos.Show();
             this.Hide();
         }
 
         //Owner needs password. So check password? 
         private void btnOwnerLogin_Click(object sender, EventArgs e)
         {
-            //First the password textbox field empty
+            //Check the combox box items selected or not
+            if (cmbUserName.SelectedIndex == -1)
+            {
+                MaterialMessageBox.Show("Please select your name first!", "Warning", MessageBoxButtons.OK, false);
+                return;
+            }
+
+            //Check the password textbox field empty
             if (txtOwnerPass.Text == "")
             {
                 MaterialMessageBox.Show("Please enter the Owner Password!", "Warning", MessageBoxButtons.OK, false);
                 return;
             }
 
-            //User table ထဲမှာ role က owner ဖြစ်တဲ့အတွက် password တူတဲ့သူ ရှိမရှိ စစ်မယ်
-            //COUNT(*) function က ကိုက်ညီတဲ့ အရေအတွက် decimal number ထုတ်ပေး
-            string query = "SELECT COUNT(*) FROM Users WHERE Role = 'Owner' AND Password = @pass";
+            //‌ေရွေးထားတဲံ နာမည်ရော password ရော နှစ်ခုလုံး ကိုက်ညီမှ သူ့ရဲ့ Role ကို ဆွဲထုတ်မယ်
+            string query = "SELECT Role FROM Users WHERE FullNAME = @name AND Password =@pass";
 
             SqlParameter[] parameters =
             {
+                new SqlParameter("@name",cmbUserName.Text),
                 new SqlParameter("@pass",txtOwnerPass.Text)
             };
 
-            //dbHandler class ထဲမှာ ရေးခဲ့တဲ့ GetTotalAmount Function ကိုသုံးပြီး အရေအတွက်စစ်မယ် 1 ထွက်ရင် password မှန်တယ် 
-            decimal count = db.GetTotalAmount(query, parameters);
+            //dbHandler class ထဲမှာ ရေးခဲ့တဲ့ GetData Function ကိုသုံးပြီး ထွက်လာမဲ့ ဒေတာတွေကို  DataTable ပုံစံနဲ့  လက်ခံမယ် 
+            DataTable dt = db.GetData(query, parameters);
 
-            if (count > 0)
+            if (dt.Rows.Count > 0)
             {
-                MaterialMessageBox.Show("Owner login successful! Welcome back.", "Welcome Owner", MessageBoxButtons.OK, false);
-                InventoryForm inv = new InventoryForm();
-                inv.Show();
+                //We got text from First Row's "Role" Column's
+                string userRole = dt.Rows[0]["Role"].ToString();
+
+                if (userRole == "Owner")
+                {
+                    MaterialMessageBox.Show("Welcome back, " + cmbUserName.Text + "!", "Owner Login", MessageBoxButtons.OK, false);
+
+                    //Let's go to Main POS Form 
+                    MainPosForm pos = new MainPosForm();
+                    pos.Show();
+                }
+                else if (userRole == "Partner")
+                {
+                    MaterialMessageBox.Show("Welcomd, " + cmbUserName.Text + "! (View Only Mode)", "Partner Login", MessageBoxButtons.OK, false);
+
+                    //Send the user to Report Form directly
+                    InventoryForm inv = new InventoryForm();
+                    inv.Show();
+                }
                 this.Hide();
             }
             else
             {
-                MaterialMessageBox.Show("Password do not match! Please check again.", "Access Denied", MessageBoxButtons.OK, false);
+                MaterialMessageBox.Show("Incorrect Password for " + cmbUserName.Text + "!", "Access Denied", MessageBoxButtons.OK, false);
                 txtOwnerPass.Text = "";
                 txtOwnerPass.Focus();
             }
-
+            
         }
 
         private void lblOwner_Click(object sender, EventArgs e)

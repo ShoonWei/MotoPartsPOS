@@ -33,6 +33,8 @@
             txtOwnerPass = new TextBox();
             btnStaffLogin = new ReaLTaiizor.Controls.HopeButton();
             btnOwnerLogin = new ReaLTaiizor.Controls.HopeButton();
+            lblSelectName = new Label();
+            cmbUserName = new ComboBox();
             SuspendLayout();
             // 
             // lblOwner
@@ -41,7 +43,7 @@
             lblOwner.BackColor = Color.FromArgb(248, 250, 252);
             lblOwner.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblOwner.ForeColor = Color.Gray;
-            lblOwner.Location = new Point(95, 175);
+            lblOwner.Location = new Point(105, 165);
             lblOwner.Name = "lblOwner";
             lblOwner.Size = new Size(217, 20);
             lblOwner.TabIndex = 0;
@@ -53,7 +55,7 @@
             lblPassword.AutoSize = true;
             lblPassword.BackColor = Color.FromArgb(248, 250, 252);
             lblPassword.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblPassword.Location = new Point(50, 215);
+            lblPassword.Location = new Point(50, 265);
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(66, 17);
             lblPassword.TabIndex = 1;
@@ -62,7 +64,7 @@
             // txtOwnerPass
             // 
             txtOwnerPass.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtOwnerPass.Location = new Point(50, 240);
+            txtOwnerPass.Location = new Point(50, 290);
             txtOwnerPass.Name = "txtOwnerPass";
             txtOwnerPass.PasswordChar = '*';
             txtOwnerPass.Size = new Size(330, 27);
@@ -77,7 +79,7 @@
             btnStaffLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnStaffLogin.HoverTextColor = Color.FromArgb(48, 49, 51);
             btnStaffLogin.InfoColor = Color.FromArgb(144, 147, 153);
-            btnStaffLogin.Location = new Point(50, 100);
+            btnStaffLogin.Location = new Point(50, 95);
             btnStaffLogin.Name = "btnStaffLogin";
             btnStaffLogin.PrimaryColor = Color.FromArgb(13, 148, 136);
             btnStaffLogin.Size = new Size(330, 48);
@@ -97,7 +99,7 @@
             btnOwnerLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnOwnerLogin.HoverTextColor = Color.FromArgb(48, 49, 51);
             btnOwnerLogin.InfoColor = Color.FromArgb(144, 147, 153);
-            btnOwnerLogin.Location = new Point(50, 290);
+            btnOwnerLogin.Location = new Point(50, 340);
             btnOwnerLogin.Name = "btnOwnerLogin";
             btnOwnerLogin.PrimaryColor = Color.FromArgb(30, 58, 138);
             btnOwnerLogin.Size = new Size(330, 48);
@@ -108,18 +110,41 @@
             btnOwnerLogin.WarningColor = Color.FromArgb(230, 162, 60);
             btnOwnerLogin.Click += btnOwnerLogin_Click;
             // 
+            // lblSelectName
+            // 
+            lblSelectName.AutoSize = true;
+            lblSelectName.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblSelectName.Location = new Point(50, 195);
+            lblSelectName.Name = "lblSelectName";
+            lblSelectName.Size = new Size(84, 17);
+            lblSelectName.TabIndex = 5;
+            lblSelectName.Text = "Select Name";
+            // 
+            // cmbUserName
+            // 
+            cmbUserName.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbUserName.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cmbUserName.FormattingEnabled = true;
+            cmbUserName.Location = new Point(50, 220);
+            cmbUserName.Name = "cmbUserName";
+            cmbUserName.Size = new Size(315, 28);
+            cmbUserName.TabIndex = 6;
+            // 
             // LoginForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(430, 380);
+            ClientSize = new Size(430, 440);
+            Controls.Add(cmbUserName);
+            Controls.Add(lblSelectName);
             Controls.Add(btnOwnerLogin);
             Controls.Add(btnStaffLogin);
             Controls.Add(txtOwnerPass);
             Controls.Add(lblPassword);
             Controls.Add(lblOwner);
             Name = "LoginForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Moto Parts POS - Login";
             Load += LoginForm_Load;
             ResumeLayout(false);
@@ -133,5 +158,7 @@
         private TextBox txtOwnerPass;
         private ReaLTaiizor.Controls.HopeButton btnStaffLogin;
         private ReaLTaiizor.Controls.HopeButton btnOwnerLogin;
+        private Label lblSelectName;
+        private ComboBox cmbUserName;
     }
 }
