@@ -331,26 +331,26 @@ namespace MotoPartsPOS
                 db.ExecuteQuery(updateStock, stockParams);
             }
 
-                // ဘောက်ချာ Print ထုတ်မလား မေးမယ်(Yes နှိပ်မှ ဘောက်ချာ Preview ပေါ်လာမယ်)
-                DialogResult printChoice = MaterialMessageBox.Show("Sale Complete! Do you want to print the receipt?", "Print Receipt", MessageBoxButtons.YesNo, false);
-                if (printChoice == DialogResult.Yes)
-                {
-                    PrintDocument pd = new PrintDocument();
-                    pd.PrintPage += new PrintPageEventHandler(PrintReceiptPage);
-                    PrintPreviewDialog preview = new PrintPreviewDialog();
-                    preview.Document = pd;
-                    preview.Width = 500;
-                    preview.Height = 650;
-                    preview.ShowDialog();
+            // ဘောက်ချာ Print ထုတ်မလား မေးမယ်(Yes နှိပ်မှ ဘောက်ချာ Preview ပေါ်လာမယ်)
+            DialogResult printChoice = MaterialMessageBox.Show("Sale Complete! Do you want to print the receipt?", "Print Receipt", MessageBoxButtons.YesNo, false);
+            if (printChoice == DialogResult.Yes)
+            {
+                PrintDocument pd = new PrintDocument();
+                pd.PrintPage += new PrintPageEventHandler(PrintReceiptPage);
+                PrintPreviewDialog preview = new PrintPreviewDialog();
+                preview.Document = pd;
+                preview.Width = 500;
+                preview.Height = 650;
+                preview.ShowDialog();
 
-                }
+            }
 
-                //Clear the cart for the next buyer
-                cartTable.Rows.Clear();
-                txtCashPaid.Text = "";
-                UpdateGrandTotal();
-                LoadProducts(); //ကုန်ပစ္စည်းစာရင်းက အသစ်ပြန်ဖြစ်သွားမှာ လက်ကျန်ဖြစ်သွားမှာ 
-            
+            //Clear the cart for the next buyer
+            cartTable.Rows.Clear();
+            txtCashPaid.Text = "";
+            UpdateGrandTotal();
+            LoadProducts(); //ကုန်ပစ္စည်းစာရင်းက အသစ်ပြန်ဖြစ်သွားမှာ လက်ကျန်ဖြစ်သွားမှာ 
+
         }
 
         //ဘောက်ချာဖြတ်ပိုင်း UI
@@ -418,6 +418,50 @@ namespace MotoPartsPOS
             LoginForm login = new LoginForm();
             login.Show();
             this.Hide();
+        }
+
+        private void btnNavStaff_Click(object sender, EventArgs e)
+        {
+            StaffForm sf = new StaffForm();
+            sf.ShowDialog();
+            LoadStaffNames(); // ဝန်ထမ်းအသစ် ထည့်ထားရင် Sold By Drop-down ထဲ ပြန်ပေါ်လာစေရန်
+        }
+
+        private void btnNavAccounts_Click(object sender, EventArgs e)
+        {
+            FinanceForm ff = new FinanceForm();
+            ff.ShowDialog();
+        }
+
+        private void btnNavReports_Click(object sender, EventArgs e)
+        {
+            ReportForm rf = new ReportForm("Owner");
+            rf.ShowDialog();
+
+        }
+
+        private void MainPosForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            try
+            {
+                // C:\MotoPartsBackups ဖိုလ်ဒါ မရှိသေးရင် အလိုအလျောက် ဆောက်ပေးမယ်
+                string backupFolder = @"C:\MotoPartsBackups";
+                if (!System.IO.Directory.Exists(backupFolder))
+                {
+                    System.IO.Directory.CreateDirectory(backupFolder);
+                }
+
+                // ဒီနေ့ရက်စွဲနဲ့ Backup ဖိုင်နာမည် ပေးမယ် (ဥပမာ: AutoBackup_20261227.bak)
+                string filePath = backupFolder + @"\AutoBackup_" + DateTime.Now.ToString("yyyyMMdd") + ".bak";
+                string query = "BACKUP DATABASE MotoPartsDB TO DISK = '" + filePath + "' WITH INIT";
+                db.ExecuteQuery(query);
+            }
+            catch
+            {
+                // Backup တစ်ခုခု အဆင်မပြေရင်တောင် ပရိုဂရမ် ပိတ်လို့ရအောင် ကျော်သွားမယ်
+            }
+
+            Application.Exit(); // ပရိုဂရမ် တစ်ခုလုံးကို လုံးဝ ပိတ်လိုက်မယ်
         }
     }
 }

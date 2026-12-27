@@ -95,6 +95,7 @@
             btnNavStaff.Text = "Staff";
             btnNavStaff.TextColor = Color.White;
             btnNavStaff.WarningColor = Color.FromArgb(230, 162, 60);
+            btnNavStaff.Click += btnNavStaff_Click;
             // 
             // btnNavAccounts
             // 
@@ -114,6 +115,7 @@
             btnNavAccounts.Text = "Accounts";
             btnNavAccounts.TextColor = Color.White;
             btnNavAccounts.WarningColor = Color.FromArgb(230, 162, 60);
+            btnNavAccounts.Click += btnNavAccounts_Click;
             // 
             // btnNavReports
             // 
@@ -133,6 +135,7 @@
             btnNavReports.Text = "Reports";
             btnNavReports.TextColor = Color.White;
             btnNavReports.WarningColor = Color.FromArgb(230, 162, 60);
+            btnNavReports.Click += btnNavReports_Click;
             // 
             // btnLogout
             // 
@@ -420,6 +423,7 @@
             Name = "MainPosForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Moto Parts POS - Sales Counter";
+            FormClosing += MainPosForm_FormClosing;
             Load += MainPosForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvProducts).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();

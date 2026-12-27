@@ -17,7 +17,7 @@ namespace MotoPartsPOS
         public LoginForm()
         {
             InitializeComponent();
-            
+
             //Owner name and partner nameတွေကို combobox ထဲထည့်ဖို့ form ပေါ်ကို အရင်တင်ပေးဖို့လိုတယ် 
             LoadUserNames();
         }
@@ -93,8 +93,8 @@ namespace MotoPartsPOS
                     MaterialMessageBox.Show("Welcomd, " + cmbUserName.Text + "! (View Only Mode)", "Partner Login", MessageBoxButtons.OK, false);
 
                     //Send the user to Report Form directly
-                    InventoryForm inv = new InventoryForm();
-                    inv.Show();
+                    ReportForm rf = new ReportForm("Partner");
+                    rf.Show();
                 }
                 this.Hide();
             }
@@ -104,11 +104,17 @@ namespace MotoPartsPOS
                 txtOwnerPass.Text = "";
                 txtOwnerPass.Focus();
             }
-            
+
         }
 
         private void lblOwner_Click(object sender, EventArgs e)
         {
+
+        }
+
+        private void LoginForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            Application.Exit();
 
         }
     }

@@ -8,8 +8,8 @@ namespace MotoPartsPOS
 {
     public class DbHandler
     {
-        private string connectionString = @"Data Source=(LocalDB)\MSSQLLOCALDB;AttachDbFilename=D:\My Projects\MotoPartsPOS\MotoPartsPOS\MotoPartsDB.mdf;Integrated Security=True;Connect Timeout=30";
-        
+        private string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\MotoPartsDB.mdf;Integrated Security=True;Connect Timeout=30";
+
         // ၁။ Database ထဲသို့ ဒေတာ အသစ်ထည့်ရန် / ပြင်ရန် / ဖျက်ရန် (Insert, Update, Delete)
 
         public bool ExecuteQuery(string query, SqlParameter[] parameters=null)

@@ -8,6 +8,7 @@ namespace MotoPartsPOS
     {
         DbHandler db = new DbHandler(); //Database နဲ့ချိတ်
         int selectedProductID = 0; //CellClick,update,delete function မှာသုံး 
+        int oldStockQty = 0;
 
         public InventoryForm()
         {
@@ -60,6 +61,19 @@ namespace MotoPartsPOS
             //DbHandeler ကိုသုံးပြီး Database ထဲ သိမ်းမယ် 
             if (db.ExecuteQuery(query, parameters))
             {
+                //- Purchases (ကုန်ဝယ်စာရင်း) ဇယားထဲသို့ပါ တစ်ပြိုင်တည်း မှတ်တမ်းသွင်းမယ်
+                if (qty > 0)
+                {
+                    string purQuery = "INSERT INTO Purchases (PartName, CostPrice, Qty, TotalCost, PurchaseDate) VALUES (@pname, @pcost, @pqty, @ptotal, @pdate)";
+                    SqlParameter[] purParams = {
+                        new SqlParameter("@pname", txtPartName.Text.Trim()),
+                        new SqlParameter("@pcost", cost),
+                        new SqlParameter("@pqty", qty),
+                        new SqlParameter("@ptotal", cost * qty),
+                        new SqlParameter("@pdate", DateTime.Now)
+                    };
+                    db.ExecuteQuery(purQuery, purParams);
+                }
                 MaterialMessageBox.Show("Part saved successfully!", "Success", MessageBoxButtons.OK, false);
                 LoadInventoryData(); //ညာဘက်က data grid view (data table) ထဲမှာ အသစ်ထည့်လိုက်တဲံ ပစ္စည်း အသစ်ကို  ပြန်ဆွဲထုတ်ပြတာ
 
@@ -71,6 +85,9 @@ namespace MotoPartsPOS
                 cmbCategory.SelectedIndex = -1;//index သည် အမြဲတမ်း zero ကစတာဖြစ်ပြီး အခုက ဘာကိုမှ မရွေးထားတဲ့ အနေအထားကို လိုချင်တာဖြစ်တယ် ဒါကြောင့် -1 ပေးလိုက်ရင် zero ရဲ့ရှေ့မှာ ဘာမှမရှိတဲ့အတွက် "ဘယ်တစ်ခုကိုမှ မရွေးထားတဲ့ အခြေအနေ (Blank/Reset ပြန်ဖြစ်သွားပါတယ်  
                 txtPartName.Focus();//save နှိပ် ပြီးတာနဲ့ (Cursor) ကို txtPartName အကွက်ထဲ အလိုအလျောက် ပြန်ရောက်သွားအောင် လုပ်ပေး
             }
+
+            
+
         }
 
 
@@ -137,6 +154,20 @@ namespace MotoPartsPOS
 
             if (db.ExecuteQuery(query, parameters))
             {
+                //အရင်လက်ကျန် (oldStockQty) ထက် ပိုတိုးဝယ်ထားရင် တိုးလာသလောက်ကို Purchases ထဲ ထည့်မယ်
+                int addedQty = qty - oldStockQty;
+                if (addedQty > 0)
+                {
+                    string purQuery = "INSERT INTO Purchases (PartName, CostPrice, Qty, TotalCost, PurchaseDate) VALUES (@pname, @pcost, @pqty, @ptotal, @pdate)";
+                    SqlParameter[] purParams = {
+                    new SqlParameter("@pname", txtPartName.Text.Trim()),
+                    new SqlParameter("@pcost", cost),
+                    new SqlParameter("@pqty", addedQty),
+                    new SqlParameter("@ptotal", cost * addedQty),
+                    new SqlParameter("@pdate", DateTime.Now)
+                    };
+                    db.ExecuteQuery(purQuery, purParams);
+                }
                 MaterialMessageBox.Show("Updated Successfully!", "Success", MessageBoxButtons.OK, false);
                 LoadInventoryData();
 
@@ -189,6 +220,7 @@ namespace MotoPartsPOS
 
                 //ဒေတာ ပြင်မဲ့ row ရဲ့ ID ကိုမှတ်မယ်
                 selectedProductID = Convert.ToInt32(row.Cells["ID"].Value);
+                oldStockQty = Convert.ToInt32(row.Cells["Stock"].Value);
 
                 //Table ထဲမှာ ရှိနေတဲ့ user clicked row က Part Name,Category,...,Stock ထဲက ဒေတာတွေကို သက်ဆိုင်ရာ textboxes တွေထဲမှာ String ပြောင်းပြီး သွားထည့်ပေးတာ 
                 txtPartName.Text = row.Cells["Part Name"].Value.ToString();
