@@ -23,6 +23,13 @@ namespace MotoPartsPOS
             LoadCapital();        // ဘယ်ဘက်ထဲ ရင်းနှီးငွေ မှတ်တမ်းတွေ ထည့်မယ်
             LoadExpenses();       // ညာဘက်ထဲ ကုန်ကျစရိတ် မှတ်တမ်းတွေ ထည့်မယ်
             LoadStaffForSalary(); // ဝန်ထမ်းရွေးရန် Drop-down ထဲ ဝန်ထမ်းနာမည်တွေ ထည့်မယ်
+
+            //(ComboBox နဲ့ TextBox ပြောင်းတိုင်း အလိုအလျောက် အလုပ်လုပ်စေရန်)
+            cmbCapType.SelectedIndexChanged += (s, e) => UpdatePayoutAmountBox();
+            cmbCapType.SelectionChangeCommitted += (s, e) => UpdatePayoutAmountBox();
+            cmbCapType.DropDownClosed += (s, e) => UpdatePayoutAmountBox();
+            txtPartnerName.TextChanged += (s, e) => UpdatePayoutAmountBox();
+
         }
 
         private void FinanceForm_Load(object sender, EventArgs e)
@@ -54,6 +61,93 @@ namespace MotoPartsPOS
             cmbExpStaff.ValueMember = "BasicSalary";   // နောက်ကွယ်တွင် သူ၏ အခြေခံလစာကို မှတ်ထားမည်
         }
 
+        private decimal GetAvailableProfit(string partnerName)
+        {
+            if (string.IsNullOrWhiteSpace(partnerName)) return 0;
+
+            try
+            {
+                // 1. စုစုပေါင်း ရောင်းရငွေ၊ ရောင်းကုန်အရင်းနှင့် စရိတ်များမှ Net Profit တွက်မယ်
+                DataTable dtSales = db.GetData("SELECT * FROM Sales");
+                DataTable dtProducts = db.GetData("SELECT * FROM Products");
+
+                decimal totalSales = 0;
+                decimal costOfSales = 0;
+
+                foreach (DataRow r in dtSales.Rows)
+                {
+                    if (dtSales.Columns.Contains("TotalAmount") && r["TotalAmount"] != DBNull.Value)
+                        totalSales += Convert.ToDecimal(r["TotalAmount"]);
+                    else if (dtSales.Columns.Contains("SubTotal") && r["SubTotal"] != DBNull.Value)
+                        totalSales += Convert.ToDecimal(r["SubTotal"]);
+
+                    int prodId = dtSales.Columns.Contains("ProductID") && r["ProductID"] != DBNull.Value ? Convert.ToInt32(r["ProductID"]) : 0;
+                    int qty = 0;
+                    if (dtSales.Columns.Contains("Qty") && r["Qty"] != DBNull.Value) qty = Convert.ToInt32(r["Qty"]);
+                    else if (dtSales.Columns.Contains("Quantity") && r["Quantity"] != DBNull.Value) qty = Convert.ToInt32(r["Quantity"]);
+
+                    DataRow[] prodRows = dtProducts.Select("ProductID = " + prodId);
+                    if (prodRows.Length > 0)
+                    {
+                        decimal buyPrice = 0;
+                        if (dtProducts.Columns.Contains("BuyPrice") && prodRows[0]["BuyPrice"] != DBNull.Value)
+                            buyPrice = Convert.ToDecimal(prodRows[0]["BuyPrice"]);
+                        else if (dtProducts.Columns.Contains("CostPrice") && prodRows[0]["CostPrice"] != DBNull.Value)
+                            buyPrice = Convert.ToDecimal(prodRows[0]["CostPrice"]);
+
+                        costOfSales += (qty * buyPrice);
+                    }
+                }
+
+                DataTable dtExp = db.GetData("SELECT ISNULL(SUM(Amount), 0) AS TotalExp FROM Expenses");
+                decimal totalExp = Convert.ToDecimal(dtExp.Rows[0]["TotalExp"]);
+                decimal totalNetProfit = totalSales - costOfSales - totalExp;
+
+                // 2. Capital ဇယားထဲက မတည်ရင်းနှီးငွေ အချိုးအစား (Net Capital / Total Capital) အတိုင်း တွက်မယ်
+                DataTable dtTotalCap = db.GetData(@"
+                    SELECT ISNULL(SUM(CASE WHEN Note = 'Invest' THEN Amount ELSE -Amount END), 0) AS TotalCap FROM Capital");
+                decimal totalCapital = Convert.ToDecimal(dtTotalCap.Rows[0]["TotalCap"]);
+
+                if (totalCapital <= 0 || totalNetProfit <= 0) return 0;
+
+                DataTable dtPartnerCap = db.GetData(@"
+                    SELECT ISNULL(SUM(CASE WHEN Note = 'Invest' THEN Amount ELSE -Amount END), 0) AS PartnerCap 
+                    FROM Capital WHERE PartnerName = @name",
+                    new SqlParameter[] { new SqlParameter("@name", partnerName.Trim()) });
+                decimal partnerCapital = Convert.ToDecimal(dtPartnerCap.Rows[0]["PartnerCap"]);
+
+                decimal maxAllowedShare = Math.Round((totalNetProfit * partnerCapital) / totalCapital, 0);
+
+                // 3. ယခင် ထုတ်ယူပြီးသား ProfitPayouts ကို နုတ်မယ်
+                DataTable dtPaid = db.GetData("SELECT ISNULL(SUM(Amount), 0) AS Paid FROM ProfitPayouts WHERE PartnerName = @name",
+                    new SqlParameter[] { new SqlParameter("@name", partnerName.Trim()) });
+                decimal alreadyPaid = Convert.ToDecimal(dtPaid.Rows[0]["Paid"]);
+
+                return Math.Max(0, maxAllowedShare - alreadyPaid);
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        private void UpdatePayoutAmountBox()
+        {
+            string selectedType = (cmbCapType.SelectedItem?.ToString() ?? cmbCapType.Text).Trim();
+            if (selectedType.Equals("Profit Payout", StringComparison.OrdinalIgnoreCase) || cmbCapType.SelectedIndex == 2)
+            {
+                decimal available = GetAvailableProfit(txtPartnerName.Text);
+                txtCapAmount.Text = available.ToString("0");
+                txtCapAmount.Enabled = false;
+            }
+            else
+            {
+                txtCapAmount.Enabled = true;
+            }
+        }
+
+
+
         private void btnSaveCapital_Click(object sender, EventArgs e)
         {
             // ၁။ ရှယ်ယာရှင် (သို့မဟုတ် ပိုင်ရှင်) နာမည် အလွတ်ဖြစ်နေလား စစ်မယ်
@@ -63,6 +157,36 @@ namespace MotoPartsPOS
                 txtPartnerName.Focus();
                 return;
             }
+
+            string selectedType = (cmbCapType.SelectedItem?.ToString() ?? cmbCapType.Text).Trim();
+            if (selectedType.Equals("Profit Payout", StringComparison.OrdinalIgnoreCase) || cmbCapType.SelectedIndex == 2)
+            {
+                decimal availableProfit = GetAvailableProfit(txtPartnerName.Text.Trim());
+                if (availableProfit <= 0)
+                {
+                    MaterialMessageBox.Show("No available profit share to withdraw for " + txtPartnerName.Text.Trim() + "!", "Info", MessageBoxButtons.OK, false);
+                    return;
+                }
+
+                string payoutQuery = "INSERT INTO ProfitPayouts (PartnerName, PeriodNote, Amount, PayoutDate) VALUES (@name, @note, @amt, @date)";
+                SqlParameter[] payoutParams = {
+                    new SqlParameter("@name", txtPartnerName.Text.Trim()),
+                    new SqlParameter("@note", "Full Profit Share Payout (" + DateTime.Now.ToString("MMM yyyy") + ")"),
+                    new SqlParameter("@amt", availableProfit),
+                    new SqlParameter("@date", DateTime.Now)
+                };
+
+                db.ExecuteQuery(payoutQuery, payoutParams);
+                MaterialMessageBox.Show($"Profit share of {availableProfit:N0} Ks paid out to {txtPartnerName.Text.Trim()}!", "Payout Success", MessageBoxButtons.OK, false);
+
+                txtPartnerName.Text = "";
+                txtCapAmount.Text = "";
+                txtCapAmount.Enabled = true;
+                cmbCapType.SelectedIndex = 0;
+                return;
+            }
+
+
 
             // ၂။ ငွေပမာဏ (Amount) ဂဏန်းအမှန် ဟုတ်/မဟုတ် နှင့် 0 ထက် ကြီး/မကြီး စစ်မယ်
             decimal amount = 0;
@@ -213,6 +337,16 @@ namespace MotoPartsPOS
                     Application.Restart(); // ဒေတာအသစ်တွေ အကုန် ပြန်ပေါ်လာစေရန် ဆော့ဖ်ဝဲကို အလိုအလျောက် ပြန်ဖွင့်ပေးမယ်
                 }
             }
+        }
+
+        private void cmbCapType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdatePayoutAmountBox();
+        }
+
+        private void txtPartnerName_TextChanged(object sender, EventArgs e)
+        {
+            UpdatePayoutAmountBox();
         }
     }
 }

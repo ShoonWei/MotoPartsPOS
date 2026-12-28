@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="MotoPartsPOS/MotoPartsPOS.csproj" />
-  <Project Path="MotoPartsPOS_Setup/MotoPartsPOS_Setup.vdproj" Type="Installer" />
+  <Project Path="MotoPartsPOS_Setup/MotoPartsPOS_Setup.vdproj" Type="Installer">
+    <Build />
+  </Project>
 </Solution>

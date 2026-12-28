@@ -119,7 +119,7 @@
             dgvExpenses.ReadOnly = true;
             dgvExpenses.RowHeadersVisible = false;
             dgvExpenses.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvExpenses.Size = new Size(525, 397);
+            dgvExpenses.Size = new Size(554, 397);
             dgvExpenses.TabIndex = 11;
             // 
             // lblCapital
@@ -174,6 +174,7 @@
             txtPartnerName.Name = "txtPartnerName";
             txtPartnerName.Size = new Size(230, 25);
             txtPartnerName.TabIndex = 16;
+            txtPartnerName.TextChanged += txtPartnerName_TextChanged;
             // 
             // txtCapAmount
             // 
@@ -188,11 +189,12 @@
             cmbCapType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCapType.Font = new Font("Segoe UI", 9.75F);
             cmbCapType.FormattingEnabled = true;
-            cmbCapType.Items.AddRange(new object[] { "Invest", "Withdraw" });
+            cmbCapType.Items.AddRange(new object[] { "Invest", "Withdraw", "Profit Payout " });
             cmbCapType.Location = new Point(275, 156);
             cmbCapType.Name = "cmbCapType";
             cmbCapType.Size = new Size(230, 25);
             cmbCapType.TabIndex = 18;
+            cmbCapType.SelectedIndexChanged += cmbCapType_SelectedIndexChanged;
             // 
             // btnSaveCapital
             // 
