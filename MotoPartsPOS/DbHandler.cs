@@ -8,7 +8,33 @@ namespace MotoPartsPOS
 {
     public class DbHandler
     {
-        private string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\MotoPartsDB.mdf;Integrated Security=True;Connect Timeout=30";
+        //private string connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\MotoPartsDB.mdf;Integrated Security=True;Connect Timeout=30";
+        private string connectionString;
+
+        public DbHandler()
+        {
+            // 1. Windows က အပြည့်အဝ ရေးခွင့်ပေးထားတဲ့ AppData\Local ဖိုလ်ဒါလမ်းကြောင်း သတ်မှတ်မယ်
+            string appDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TKS PearlTech", "Moto Parts POS");
+            if (!Directory.Exists(appDataFolder))
+            {
+                Directory.CreateDirectory(appDataFolder);
+            }
+
+            string targetDbPath = Path.Combine(appDataFolder, "MotoPartsDB.mdf");
+
+            // 2. အဲဒီထဲမှာ Database မရှိသေးရင် (ပထမဆုံး စဖွင့်ချိန်) Program Files ထဲက မူရင်းဖိုင်ကို ကူးထည့်ပေးမယ်
+            if (!File.Exists(targetDbPath))
+            {
+                string sourceDbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MotoPartsDB.mdf");
+                if (File.Exists(sourceDbPath))
+                {
+                    File.Copy(sourceDbPath, targetDbPath);
+                    File.SetAttributes(targetDbPath, FileAttributes.Normal); // Read-Only ဖြစ်နေရင် ပုံမှန်ပြန်ပြောင်းမယ်
+                }
+            }
+
+            connectionString = $@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename={targetDbPath};Integrated Security=True;Connect Timeout=30";
+        }
 
         // ၁။ Database ထဲသို့ ဒေတာ အသစ်ထည့်ရန် / ပြင်ရန် / ဖျက်ရန် (Insert, Update, Delete)
 
